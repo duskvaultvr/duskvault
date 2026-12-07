@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DUSKVAULT | Multiplayer VR horror for Meta Quest and PC VR</title>
+<meta name="description" content="DUSKVAULT: multiplayer VR horror for Meta Quest and PC VR. Climb with your arms, find the vault keys, and survive the three monsters.">
+<meta property="og:title" content="DUSKVAULT | Multiplayer VR horror for Meta Quest and PC VR">
+<meta property="og:description" content="DUSKVAULT: multiplayer VR horror for Meta Quest and PC VR. Climb with your arms, find the vault keys, and survive the three monsters.">
+<meta property="og:image" content="assets/hero.jpg">
+<meta name="theme-color" content="#0a0a0d">
+<link rel="icon" href="assets/favicon.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a0a0d}
+html{scroll-behavior:smooth}
+a{color:#ff7a5c}a:hover{color:#ffb4a3}
+.nav a{color:#c9c9d3;text-decoration:none;transition:color .15s}.nav a:hover{color:#fff}
+.btn{transition:transform .15s,background .15s,border-color .15s,color .15s}.btn:hover{transform:translateY(-2px)}
+.btnp:hover{background:#ff7a5c!important;color:#140806!important}
+.btng:hover{border-color:#ff5a3c!important;color:#fff!important}
+.card img{transition:transform .6s}.card:hover img{transform:scale(1.04)}
+.tab{cursor:pointer;transition:color .15s}.tab:hover{color:#fff!important}
+.bar.run{animation:prog 7s linear forwards}.bar.full{width:100%!important}@keyframes prog{from{width:0}to{width:100%}}
+.snow{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 130px 90px,#fff,transparent),radial-gradient(2.5px 2.5px at 210px 160px,#ffffffcc,transparent),radial-gradient(1px 1px at 290px 50px,#fff,transparent);background-size:320px 220px;animation:fall 14s linear infinite;opacity:.5}
+.snow.s2{background-size:460px 340px;animation-name:fall2;animation-duration:24s;opacity:.3}
+@keyframes fall{to{background-position:0 660px}}@keyframes fall2{to{background-position:0 680px}}
+.eyes{animation:pulse 2.6s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+@media (max-width:760px){.navl{display:none!important}}
+@media (prefers-reduced-motion:reduce){.snow,.eyes,.prog{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div style="min-height: 100vh; background: #0a0a0d; color: #e9e9ef; font-family: Inter, system-ui, sans-serif; position: relative; overflow-x: clip">
+
+<div style="position: sticky; top: 0; z-index: 50; height: 0; display: flex; justify-content: center">
+<nav class="nav" aria-label="Main" style="margin-top: 16px; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 14px; background: rgba(16,16,22,0.82); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 999px; box-shadow: 0 10px 40px rgba(0,0,0,0.45)">
+<a href="#top" aria-label="DUSKVAULT home" style="display: flex; align-items: center; gap: 8px; padding-right: 10px; border-right: 1px solid rgba(255,255,255,0.12)">
+<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#ff5a3c" stroke-width="2" aria-hidden="true"><circle cx="13" cy="13" r="11"></circle><circle cx="13" cy="13" r="4"></circle><path d="M13 2v5M13 19v5M2 13h5M19 13h5M5.2 5.2l3.5 3.5M17.3 17.3l3.5 3.5M5.2 20.8l3.5-3.5M17.3 8.7l3.5-3.5"></path></svg>
+<span style="font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 18px; letter-spacing: 0.06em; color: #fff">DUSKVAULT</span>
+</a>
+<div class="navl" style="display: flex; gap: 2px; font-size: 14px; font-weight: 500">
+<a href="#move" style="padding: 10px 12px">Move</a>
+<a href="#facility" style="padding: 10px 12px">Facility</a>
+<a href="#monsters" style="padding: 10px 12px">Monsters</a>
+<a href="#city" style="padding: 10px 12px">City</a>
+<a href="#christmas" style="padding: 10px 12px">Christmas</a>
+</div>
+<a href="https://discord.gg/QvxPRtPFmr" target="_blank" rel="noopener" class="btn btnp" style="background: #ff5a3c; color: #140806 !important; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: 999px">Discord</a>
+</nav>
+</div>
+
+<header id="top" style="position: relative; min-height: 940px; display: flex; align-items: flex-end; overflow: hidden; background: radial-gradient(ellipse 60% 55% at 50% 38%, #16161f 0%, #0a0a0d 70%); touch-action: pan-y">
+<canvas id="dv-dots" role="img" aria-label="DUSKVAULT's chimp in a Santa hat, drawn in dots. Move over it or click it to scatter the dots." style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair"></canvas>
+<div aria-hidden="true" style="position: absolute; inset: auto 0 0 0; height: 46%; pointer-events: none; background: linear-gradient(180deg, rgba(10,10,13,0) 0%, rgba(10,10,13,0.78) 55%, #0a0a0d 100%)"></div>
+<div class="snow" aria-hidden="true"></div><div class="snow s2" aria-hidden="true"></div>
+<div style="position: relative; width: 100%; max-width: 1000px; margin: 0 auto; padding: 0 clamp(20px,4vw,48px) 84px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none">
+<div style="display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1px solid rgba(169,220,255,0.35); border-radius: 999px; background: rgba(10,10,13,0.6); font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.16em; color: #a9dcff">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"></path></svg>
+THE CHRISTMAS UPDATE IS HERE
+</div>
+<h1 style="margin: 18px 0 0; font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: clamp(52px, 13vw, 210px); line-height: 0.82; letter-spacing: -0.01em; color: #f4f4f7; text-shadow: 0 6px 40px rgba(0,0,0,0.85)">DUSK<span style="color: #ff5a3c">VAULT</span></h1>
+<p style="margin: 22px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.22em; color: #c9c9d3">MULTIPLAYER VR HORROR · META QUEST · PC VR · UP TO 10 PLAYERS</p>
+<p style="margin: 16px 0 0; max-width: 560px; font-size: 19px; line-height: 1.55; color: #d6d6de">Climb, swing and scream your way through a sealed storage facility. Three monsters live inside. One vault is waiting. Bring friends.</p>
+<div style="margin-top: 30px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: center; pointer-events: auto">
+<a href="https://discord.gg/QvxPRtPFmr" target="_blank" rel="noopener" class="btn btnp" style="background: #ff5a3c; color: #140806; font-weight: 600; font-size: 17px; padding: 16px 28px; border-radius: 999px; text-decoration: none; box-shadow: 0 10px 34px rgba(255,90,60,0.35)">Join the Discord</a>
+<span style="border: 1px solid rgba(255,255,255,0.28); color: #e9e9ef; font-weight: 500; font-size: 17px; padding: 15px 26px; border-radius: 999px; background: rgba(10,10,13,0.5)">Coming soon to Meta Quest</span>
+</div>
+<p style="margin: 22px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: #8a8a96">POKE THE CHIMP</p>
+</div>
+</header>
+
+<section id="move" style="max-width: 1200px; margin: 0 auto; padding: 120px clamp(20px,4vw,48px); box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 440px; min-width: 0">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.22em; color: #ff7a5c">HOW YOU MOVE</p>
+<h2 style="margin: 16px 0 0; font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: clamp(48px, 6vw, 88px); line-height: 0.9; text-transform: uppercase">No sticks.<br>Just arms.</h2>
+<p style="margin: 24px 0 0; max-width: 520px; font-size: 18px; line-height: 1.65; color: #b4b4bf">There's no thumbstick running in DUSKVAULT. Slap the floor to push off, grab ledges to climb, and swing harder to go faster. In the pool you paddle like a real swimmer. When something is behind you, how fast you get away is down to your arms.</p>
+<div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.12em; color: #c9c9d3">
+<span style="padding: 9px 14px; border: 1px solid rgba(255,255,255,0.16); border-radius: 8px">ARM LOCOMOTION</span>
+<span style="padding: 9px 14px; border: 1px solid rgba(255,255,255,0.16); border-radius: 8px">SWIMMING</span>
+<span style="padding: 9px 14px; border: 1px solid rgba(255,255,255,0.16); border-radius: 8px">SNAP OR SMOOTH TURN</span>
+<span style="padding: 9px 14px; border: 1px solid rgba(255,255,255,0.16); border-radius: 8px">QUEST + PC VR CROSSPLAY</span>
+</div>
+</div>
+<div class="card" style="flex: 1 1 420px; min-width: 0; border-radius: 24px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); aspect-ratio: 1 / 1; max-height: 540px">
+<img src="assets/chimp.jpg" alt="A green chimp holding a nail bat inside the DUSKVAULT Mall" style="width: 100%; height: 100%; object-fit: cover; display: block">
+</div>
+</section>
+
+<section id="facility" style="max-width: 1200px; margin: 0 auto; padding: 40px clamp(20px,4vw,48px) 120px; box-sizing: border-box">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.22em; color: #ff7a5c">THE FACILITY</p>
+<div style="display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: flex-end; margin-top: 16px">
+<h2 style="flex: 1 1 420px; margin: 0; font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: clamp(48px, 6vw, 88px); line-height: 0.9; text-transform: uppercase">Three keys.<br>One vault.</h2>
+<p style="flex: 1 1 420px; margin: 0; font-size: 18px; line-height: 1.65; color: #b4b4bf">Past the blast door at the edge of spawn is a sealed storage facility: racks up to the ceiling, a flooded pool hall, yellow backrooms that go on far too long, and a pitch-black upper floor you can only see by flashlight. Three keys are hidden inside.</p>
+</div>
+<div style="margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<div class="card" style="position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 5; border: 1px solid rgba(255,255,255,0.08)">
+<img src="assets/racks.jpg" alt="Warehouse racks stacked with boxes, a wreath and string lights" style="width: 100%; height: 100%; object-fit: cover; display: block">
+<div style="position: absolute; inset: auto 0 0 0; padding: 18px; background: linear-gradient(transparent, rgba(0,0,0,0.85))"><p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.18em; color: #ff7a5c">STORAGE</p><p style="margin: 6px 0 0; font-size: 15px; color: #e9e9ef">Aisles of racks, crates and forklifts.</p></div>
+</div>
+<div class="card" style="position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 5; border: 1px solid rgba(255,255,255,0.08)">
+<img src="assets/poolhall.jpg" alt="A long tiled pool corridor lit pale blue" style="width: 100%; height: 100%; object-fit: cover; display: block">
+<div style="position: absolute; inset: auto 0 0 0; padding: 18px; background: linear-gradient(transparent, rgba(0,0,0,0.85))"><p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.18em; color: #ff7a5c">THE POOL</p><p style="margin: 6px 0 0; font-size: 15px; color: #e9e9ef">Swim it if you dare. Splashes carry.</p></div>
+</div>
+<div class="card" style="position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 5; border: 1px solid rgba(255,255,255,0.08)">
+<img src="assets/backrooms.jpg" alt="Endless yellow backrooms hallway" style="width: 100%; height: 100%; object-fit: cover; display: block">
+<div style="position: absolute; inset: auto 0 0 0; padding: 18px; background: linear-gradient(transparent, rgba(0,0,0,0.85))"><p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.18em; color: #ff7a5c">THE BACKROOMS</p><p style="margin: 6px 0 0; font-size: 15px; color: #e9e9ef">Hum, carpet, and something hooded.</p></div>
+</div>
+<div class="card" style="position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 5; border: 1px solid rgba(255,255,255,0.08)">
+<img src="assets/upper.jpg" alt="A flashlight beam on shelving in total darkness" style="width: 100%; height: 100%; object-fit: cover; display: block">
+<div style="position: absolute; inset: auto 0 0 0; padding: 18px; background: linear-gradient(transparent, rgba(0,0,0,0.85))"><p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.18em; color: #ff7a5c">UPSTAIRS</p><p style="margin: 6px 0 0; font-size: 15px; color: #e9e9ef">No lights at all. Only your flashlight.</p></div>
+</div>
+</div>
+<div style="margin-top: 56px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; overflow: hidden">
+<div style="background: #0f0f14; padding: 26px"><p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #ff7a5c">01</p><p style="margin: 10px 0 0; font-size: 17px; font-weight: 600">Find a key.</p><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: #9d9dab">Three spawn somewhere in the facility.</p></div>
+<div style="background: #0f0f14; padding: 26px"><p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #ff7a5c">02</p><p style="margin: 10px 0 0; font-size: 17px; font-weight: 600">Carry it back.</p><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: #9d9dab">Get it to the key panel without getting caught.</p></div>
+<div style="background: #0f0f14; padding: 26px"><p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #ff7a5c">03</p><p style="margin: 10px 0 0; font-size: 17px; font-weight: 600">Open the vault.</p><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: #9d9dab">All three keys in, and it opens for everyone.</p></div>
+<div style="background: #0f0f14; padding: 26px"><p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #ff7a5c">04</p><p style="margin: 10px 0 0; font-size: 17px; font-weight: 600">Get paid.</p><p style="margin: 6px 0 0; font-size: 15px; line-height: 1.5; color: #9d9dab">+5 Vault Points if you brought a key, +1 for everyone else.</p></div>
+</div>
+<p style="margin: 28px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.08em; color: #9d9dab">P.S. Mind the blast door. It doesn't stop for chimps.</p>
+</section>
+
+<section id="monsters" style="background: #08080a; border-top: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06)">
+<div style="max-width: 1200px; margin: 0 auto; padding: 120px clamp(20px,4vw,48px); box-sizing: border-box">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.22em; color: #ff7a5c">THE MONSTERS</p>
+<h2 style="margin: 16px 0 0; font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: clamp(48px, 6vw, 88px); line-height: 0.9; text-transform: uppercase">Three things<br>live here.</h2>
+<div style="margin-top: 56px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<div style="flex: 1 1 420px; min-width: 0">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.22em; color: #9d9dab" id="m-where">IN THE BACKROOMS</p>
+<h3 style="margin: 12px 0 0; font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: clamp(52px, 7vw, 96px); line-height: 0.9; text-transform: uppercase; color: #fff" id="m-name">The Life Form</h3>
+<p style="margin: 22px 0 0; max-width: 500px; font-size: 18px; line-height: 1.65; color: #b4b4bf" id="m-text">A hooded gorilla with two red eyes that glow out of the dark. It never leaves the backrooms. If it catches you, it rips your head off.</p>
+<p style="margin: 18px 0 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.08em; color: #ff7a5c" id="m-rule">RULE: DON’T GET CORNERED.</p>
+<div role="tablist" aria-label="Monsters" style="margin-top: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+<button type="button" role="tab" aria-selected="true" class="tab" data-i="0" style="background: none; border: 0; padding: 0; text-align: left; color: #fff; font: 600 14px Inter, sans-serif; min-height: 44px">
+<span style="display: block; height: 3px; background: rgba(255,255,255,0.12); border-radius: 2px; overflow: hidden"><span class="bar" style="display: block; height: 100%; width: 0; background: #ff5a3c"></span></span>
+<span style="display: block; margin-top: 12px">The Life Form</span>
+</button>
+<button type="button" role="tab" aria-selected="false" class="tab" data-i="1" style="background: none; border: 0; padding: 0; text-align: left; color: #8a8a96; font: 600 14px Inter, sans-serif; min-height: 44px">
+<span style="display: block; height: 3px; background: rgba(255,255,255,0.12); border-radius: 2px; overflow: hidden"><span class="bar" style="display: block; height: 100%; width: 0; background: #ff5a3c"></span></span>
+<span style="display: block; margin-top: 12px">The Listener</span>
+</button>
+<button type="button" role="tab" aria-selected="false" class="tab" data-i="2" style="background: none; border: 0; padding: 0; text-align: left; color: #8a8a96; font: 600 14px Inter, sans-serif; min-height: 44px">
+<span style="display: block; height: 3px; background: rgba(255,255,255,0.12); border-radius: 2px; overflow: hidden"><span class="bar" style="display: block; height: 100%; width: 0; background: #ff5a3c"></span></span>
+<span style="display: block; margin-top: 12px">The Analog</span>
+</button>
+
+</div>
+</div>
+<div style="flex: 1 1 420px; min-width: 0; position: relative; border-radius: 24px; overflow: hidden; background: #2a292e; aspect-ratio: 1 / 1; max-height: 560px">
+<img id="m-img" src="assets/lifeform.jpg" alt="The Life Form: a hulking hooded gorilla with a dark face, wearing a Santa hat" style="width: 100%; height: 100%; object-fit: contain; display: block">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, transparent 45%, rgba(8,8,10,0.85) 100%)"></div>
+</div>
+</div>
+
+<div style="margin-top: 96px; display: flex; flex-wrap: wrap; gap: 40px; align-items: stretch">
+<div style="flex: 1 1 380px; min-width: 0">
+<h3 style="margin: 0; font-family: 'Big Shoulders Display', sans-serif; font-weight: 800; font-size: clamp(36px, 4vw, 56px); line-height: 0.95; text-transform: uppercase">They can't die.<br><span style="color: #ff5a3c">They can bleed.</span></h3>
+<div style="margin-top: 28px; display: flex; flex-direction: column; gap: 22px">
+<div><p style="margin: 0; font-size: 17px; font-weight: 600">Dynamite</p><p style="margin: 6px 0 0; font-size: 16px; line-height: 1.55; color: #9d9dab">Blows an arm off and slows it right down. Give it 90 seconds and the arm grows back.</p></div>
+<div><p style="margin: 0; font-size: 17px; font-weight: 600">Bait</p><p style="margin: 6px 0 0; font-size: 16px; line-height: 1.55; color: #9d9dab">Throw it a body part and it stops to eat. That's about ten seconds to run.</p></div>
+<div><p style="margin: 0; font-size: 17px; font-weight: 600">Snowballs</p><p style="margin: 6px 0 0; font-size: 16px; line-height: 1.55; color: #9d9dab">Useless against monsters. Perfect against your friends.</p></div>
+</div>
+</div>
+<div style="flex: 1 1 520px; min-width: 0; display: flex; flex-wrap: wrap; border-radius: 24px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); background: #0f0f14">
+<div class="card" style="flex: 1 1 240px; min-height: 300px; overflow: hidden">
+<img src="assets/shop.jpg" alt="The item machine in spawn with its screen listing dynamite and glow sticks" style="width: 100%; height: 100%; object-fit: cover; display: block">
+</div>
+<div style="flex: 1 1 260px; padding: 30px; box-sizing: border-box">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.22em; color: #ff7a5c">THE ITEM MACHINE</p>
+<p style="margin: 12px 0 0; font-size: 16px; line-height: 1.55; color: #b4b4bf">Pick up Scrap around the map, then spend it at the machine in spawn.</p>
+<div style="margin-top: 22px; display: flex; flex-direction: column; font-family: 'JetBrains Mono', monospace; font-size: 14px">
+<div style="display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.1)"><span>DYNAMITE</span><span style="color: #ffc861">40 SCRAP</span></div>
+<div style="display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.1)"><span>SPEED SODA</span><span style="color: #ffc861">15 SCRAP</span></div>
+<div style="display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1)"><span>GLOW STICK</span><span style="color: #ffc861">6 SCRAP</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="city" style="max-width: 1200px; margin: 0 auto; padding: 120px clamp(20px,4vw,48px); box-sizing: border-box">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.22em; color: #ff7a5c">DUSKVAULT CITY</p>
+<div style="display: flex; flex-wrap: wrap; gap: 32px 56px; align-items: flex-end; margin-top: 16px">
+<h2 style="flex: 1 1 420px; margin: 0; font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: clamp(48px, 6vw, 88px); line-height: 0.9; text-transform: uppercase">Take the<br>portal.</h2>
+<p style="flex: 1 1 420px; margin: 0; font-size: 18px; line-height: 1.65; color: #b4b4bf">Step through the purple portal in spawn and you're out on a snowy street under string lights. Walk past the diner and the arcade to the DUSKVAULT Mall, where every cosmetic in the game spins on its own pedestal. It even has its own music.</p>
+</div>
+<div style="margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
+<div class="card" style="grid-column: 1 / -1; border-radius: 22px; overflow: hidden; aspect-ratio: 16 / 7; border: 1px solid rgba(255,255,255,0.08)">
+<img src="assets/cityhigh.jpg" alt="DUSKVAULT City at night from above, with lit shopfronts and string lights" style="width: 100%; height: 100%; object-fit: cover; display: block">
+</div>
+<div class="card" style="border-radius: 22px; overflow: hidden; aspect-ratio: 9 / 7; border: 1px solid rgba(255,255,255,0.08)">
+<img src="assets/portal.jpg" alt="The portal in spawn under a sign reading To Duskvault City" style="width: 100%; height: 100%; object-fit: cover; display: block">
+</div>
+<div class="card" style="border-radius: 22px; overflow: hidden; aspect-ratio: 9 / 7; border: 1px solid rgba(255,255,255,0.08)">
+<img src="assets/mall.jpg" alt="Inside the DUSKVAULT Mall: purple storefronts and cosmetic pedestals" style="width: 100%; height: 100%; object-fit: cover; display: block">
+</div>
+</div>
+</section>
+
+<section id="christmas" style="position: relative; overflow: hidden; background: #0c1018; border-top: 1px solid rgba(169,220,255,0.12); border-bottom: 1px solid rgba(169,220,255,0.12)">
+<div class="snow" aria-hidden="true"></div><div class="snow s2" aria-hidden="true"></div>
+<div style="position: relative; max-width: 1200px; margin: 0 auto; padding: 120px clamp(20px,4vw,48px); box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 56px; align-items: center">
+<div style="flex: 1 1 440px; min-width: 0">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.22em; color: #a9dcff">THE CHRISTMAS UPDATE</p>
+<h2 style="margin: 16px 0 0; font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: clamp(48px, 6vw, 88px); line-height: 0.9; text-transform: uppercase">Snow day<br>in the vault.</h2>
+<div style="margin-top: 30px; display: flex; flex-direction: column; gap: 18px; font-size: 17px; line-height: 1.55; color: #c3cad6">
+<p style="margin: 0"><strong style="color: #fff">Snow everywhere.</strong> It falls in spawn and right through the facility.</p>
+<p style="margin: 0"><strong style="color: #fff">Snowball fights.</strong> Grab a ball from any snow pile. A hit leaves your target covered in snow for 10 seconds.</p>
+<p style="margin: 0"><strong style="color: #fff">Santa hats.</strong> On every monster. It doesn't make them any friendlier.</p>
+<p style="margin: 0"><strong style="color: #fff">Decorations.</strong> A tree in spawn, presents, wreaths and lights strung through the racks.</p>
+</div>
+</div>
+<div style="flex: 1 1 420px; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<div class="card" style="grid-column: 1 / -1; border-radius: 22px; overflow: hidden; aspect-ratio: 16 / 10; border: 1px solid rgba(255,255,255,0.08)">
+<img src="assets/tree.jpg" alt="A decorated Christmas tree with presents and snow piles in spawn" style="width: 100%; height: 100%; object-fit: cover; display: block">
+</div>
+<div class="card" style="border-radius: 18px; overflow: hidden; aspect-ratio: 1 / 1; border: 1px solid rgba(255,255,255,0.08)">
+<img src="assets/pile.jpg" alt="Snow piles next to presents under the tree" style="width: 100%; height: 100%; object-fit: cover; display: block">
+</div>
+<div class="card" style="border-radius: 18px; overflow: hidden; aspect-ratio: 1 / 1; border: 1px solid rgba(255,255,255,0.08); background: #2a292e">
+<img src="assets/lifeform.jpg" alt="The Life Form wearing a Santa hat" style="width: 100%; height: 100%; object-fit: cover; display: block">
+</div>
+</div>
+</div>
+</section>
+
+<section id="together" style="max-width: 1200px; margin: 0 auto; padding: 120px clamp(20px,4vw,48px); box-sizing: border-box">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.22em; color: #ff7a5c">MULTIPLAYER</p>
+<h2 style="margin: 16px 0 0; font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: clamp(48px, 6vw, 88px); line-height: 0.9; text-transform: uppercase">Scarier with<br>friends.</h2>
+<div style="margin-top: 52px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px">
+<div style="padding: 26px; background: #111117; border: 1px solid rgba(255,255,255,0.07); border-radius: 18px"><p style="margin: 0; font-size: 18px; font-weight: 600">Voice chat</p><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #9d9dab">Talk to anyone near you. Voices come from each chimp's head, so you can hear where people are.</p></div>
+<div style="padding: 26px; background: #111117; border: 1px solid rgba(255,255,255,0.07); border-radius: 18px"><p style="margin: 0; font-size: 18px; font-weight: 600">Room codes</p><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #9d9dab">Hop into a public lobby, or set a code on the computer in spawn so only your friends get in.</p></div>
+<div style="padding: 26px; background: #111117; border: 1px solid rgba(255,255,255,0.07); border-radius: 18px"><p style="margin: 0; font-size: 18px; font-weight: 600">Daily quests</p><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #9d9dab">Ten new ones every day. Harder quests pay more Vault Points and Scrap.</p></div>
+<div style="padding: 26px; background: #111117; border: 1px solid rgba(255,255,255,0.07); border-radius: 18px"><p style="margin: 0; font-size: 18px; font-weight: 600">Cosmetics</p><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #9d9dab">Hats, faces, arms and things to hold. Buy them with Vault Points, wear them from the wardrobe.</p></div>
+<div style="padding: 26px; background: #111117; border: 1px solid rgba(255,255,255,0.07); border-radius: 18px"><p style="margin: 0; font-size: 18px; font-weight: 600">Name and colour</p><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #9d9dab">Type your name and mix your fur colour on the lobby computer.</p></div>
+<div style="padding: 26px; background: #111117; border: 1px solid rgba(255,255,255,0.07); border-radius: 18px"><p style="margin: 0; font-size: 18px; font-weight: 600">Dark mode</p><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #9d9dab">Switch every light off for yourself. Then it's just you and your flashlight.</p></div>
+<div style="padding: 26px; background: #111117; border: 1px solid rgba(255,255,255,0.07); border-radius: 18px"><p style="margin: 0; font-size: 18px; font-weight: 600">Quest + PC VR</p><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #9d9dab">Quest and PC VR players share the same lobbies, up to 10 at a time.</p></div>
+<div style="padding: 26px; background: #111117; border: 1px solid rgba(255,255,255,0.07); border-radius: 18px"><p style="margin: 0; font-size: 18px; font-weight: 600">Mute and report</p><p style="margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: #9d9dab">Mute or report anyone from the leaderboard in spawn.</p></div>
+</div>
+</section>
+
+<section id="get" style="position: relative; overflow: hidden; border-top: 1px solid rgba(255,255,255,0.06)">
+<img src="assets/pool.jpg" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.35">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, #0a0a0d 0%, rgba(10,10,13,0.5) 50%, #0a0a0d 100%)"></div>
+<div style="position: relative; max-width: 900px; margin: 0 auto; padding: 160px clamp(20px,4vw,48px); box-sizing: border-box; text-align: center">
+<svg class="eyes" width="64" height="20" viewBox="0 0 64 20" aria-hidden="true"><ellipse cx="14" cy="10" rx="7" ry="5" fill="#ff3b2f"></ellipse><ellipse cx="50" cy="10" rx="7" ry="5" fill="#ff3b2f"></ellipse></svg>
+<h2 style="margin: 24px 0 0; font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: clamp(56px, 8vw, 120px); line-height: 0.88; text-transform: uppercase">The vault<br>is waiting.</h2>
+<p style="margin: 24px auto 0; max-width: 520px; font-size: 18px; line-height: 1.6; color: #c9c9d3">DUSKVAULT is coming to Meta Quest and PC VR. Join the Discord for updates, grab some friends, and don't look away.</p>
+<div style="margin-top: 36px; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center">
+<a href="https://discord.gg/QvxPRtPFmr" target="_blank" rel="noopener" class="btn btnp" style="background: #ff5a3c; color: #140806; font-weight: 600; font-size: 17px; padding: 16px 28px; border-radius: 999px; text-decoration: none; box-shadow: 0 10px 34px rgba(255,90,60,0.35)">Join the Discord</a>
+<span style="border: 1px solid rgba(255,255,255,0.28); color: #e9e9ef; font-weight: 500; font-size: 17px; padding: 15px 26px; border-radius: 999px">Coming soon to Meta Quest</span>
+</div>
+</div>
+</section>
+
+<footer style="border-top: 1px solid rgba(255,255,255,0.08)">
+<div style="max-width: 1200px; margin: 0 auto; padding: 36px clamp(20px,4vw,48px); box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; align-items: center; font-size: 13px; color: #8a8a96">
+<span style="font-family: 'Big Shoulders Display', sans-serif; font-weight: 900; font-size: 20px; letter-spacing: 0.06em; color: #e9e9ef">DUSKVAULT</span>
+<span>The Analog uses "Take Care Analog Horror Model" by Xenoctic (CC BY 4.0).</span>
+<a href="https://discord.gg/QvxPRtPFmr" target="_blank" rel="noopener">Discord</a>
+<a href="mailto:duskvaultvr@gmail.com">duskvaultvr@gmail.com</a>
+<span style="display: flex; flex-wrap: wrap; gap: 16px"><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="rules.html">Community Rules</a></span>
+<span>© 2026 DUSKVAULT</span>
+</div>
+</footer>
+
+</div>
+<script>
+(function () {
+  // ---- monsters: tabs + auto-rotate
+  var M = [{"where": "IN THE BACKROOMS", "name": "The Life Form", "text": "A hooded gorilla with two red eyes that glow out of the dark. It never leaves the backrooms. If it catches you, it rips your head off.", "rule": "RULE: DON\u2019T GET CORNERED.", "img": "assets/lifeform.jpg", "alt": "The Life Form: a hulking hooded gorilla with a dark face, wearing a Santa hat"}, {"where": "IN THE FACILITY", "name": "The Listener", "text": "It can\u2019t move while anyone is looking at it. Not an inch. The second everyone looks away, it goes for the nearest player faster than anything else in the game. And it hears every splash.", "rule": "RULE: SOMEONE ALWAYS WATCHES IT.", "img": "assets/listener.jpg", "alt": "The Listener: a pale, long-armed creature with a gaping mouth, wearing a Santa hat"}, {"where": "UPSTAIRS, IN THE DARK", "name": "The Analog", "text": "It wanders the pitch-black upper floor. When it spots you, it says \u201cI see you\u201d and runs. You will hear its footsteps the whole way.", "rule": "RULE: IF IT SEES YOU, RUN.", "img": "assets/analog.jpg", "alt": "The Analog: a black horned figure with white eyes and teeth, wearing a Santa hat"}];
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role=tab][data-i]')), cur = 0, manual = false;
+  function show(i, fromUser) {
+    cur = i; var m = M[i];
+    document.getElementById('m-where').textContent = m.where; document.getElementById('m-name').textContent = m.name;
+    document.getElementById('m-text').textContent = m.text; document.getElementById('m-rule').textContent = m.rule;
+    var img = document.getElementById('m-img'); img.src = m.img; img.alt = m.alt;
+    tabs.forEach(function (t, k) {
+      var on = k === i, bar = t.querySelector('.bar');
+      t.setAttribute('aria-selected', on ? 'true' : 'false'); t.style.color = on ? '#fff' : '#8a8a96';
+      bar.className = 'bar'; void bar.offsetWidth;
+      if (on) bar.className = fromUser ? 'bar full' : 'bar run';
+    });
+  }
+  tabs.forEach(function (t, k) { t.addEventListener('click', function () { manual = true; show(k, true); }); });
+  show(0, false);
+  setInterval(function () { if (!manual) show((cur + 1) % M.length, false); }, 7000);
+
+  // ---- the dotted chimp: dots spring home, the pointer pushes them, a click blows them apart
+  var hero = document.getElementById('top'), c = document.getElementById('dv-dots');
+  if (!hero || !c || !c.getContext) return;
+  var ctx = c.getContext('2d'), reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var dd = null, P = null, W = 0, H = 0, box = null, ptr = null, raf = 0, visible = true, t0 = performance.now();
+  function layout(first) {
+    if (!dd) return;
+    var r = c.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = r.width; H = r.height; c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var h = Math.min(H * 0.64, W * 0.9 / dd.aspect), w = h * dd.aspect;
+    box = { x: (W - w) / 2, y: Math.max(64, H * 0.06), w: w, h: h, dot: dd.sp * h };
+    for (var i = 0; i < dd.n; i++) {
+      var hx = box.x + dd.D[i * 8] * w, hy = box.y + dd.D[i * 8 + 1] * h;
+      if (first && !reduce) { P[i * 4] = W * Math.random(); P[i * 4 + 1] = H * (Math.random() * 1.4 - 0.2); } else { P[i * 4] = hx; P[i * 4 + 1] = hy; }
+      P[i * 4 + 2] = 0; P[i * 4 + 3] = 0;
+    }
+    kick();
+  }
+  function kick() { if (!raf && dd) raf = requestAnimationFrame(frame); }
+  function frame(now) {
+    raf = 0; var t = (now - t0) / 1000, D = dd.D, n = dd.n, moving = 0;
+    for (var i = 0; i < n; i++) {
+      var k = i * 4, hx = box.x + D[i * 8] * box.w, hy = box.y + D[i * 8 + 1] * box.h, x = P[k], y = P[k + 1], vx = P[k + 2], vy = P[k + 3];
+      vx += (hx - x) * 0.045; vy += (hy - y) * 0.045;
+      if (ptr) { var dx = x - ptr.x, dy = y - ptr.y, d2 = dx * dx + dy * dy; if (d2 < 12100 && d2 > 0.01) { var d = Math.sqrt(d2), f = 1 - d / 110; vx += dx / d * f * f * 7; vy += dy / d * f * f * 7; } }
+      vx *= 0.84; vy *= 0.84; x += vx; y += vy; P[k] = x; P[k + 1] = y; P[k + 2] = vx; P[k + 3] = vy;
+      if (Math.abs(vx) + Math.abs(vy) > 0.05) moving++;
+    }
+    ctx.clearRect(0, 0, W, H);
+    var eyeOn = !reduce && t > 3 && (t % 6) > 5.1, base = box.dot * 0.46, TAU = 6.2832;
+    for (var b = 0; b < dd.buckets.length; b++) {
+      var bk = dd.buckets[b]; ctx.fillStyle = bk[0]; ctx.beginPath();
+      for (var j = 0; j < bk[1].length; j++) {
+        var q = bk[1][j]; if (eyeOn && D[q * 8 + 4]) continue;
+        var rr = base * D[q * 8 + 2] * (reduce ? 1 : 0.86 + 0.14 * Math.sin(t * 2.4 + D[q * 8 + 3])); if (rr < 0.25) continue;
+        ctx.moveTo(P[q * 4] + rr, P[q * 4 + 1]); ctx.arc(P[q * 4], P[q * 4 + 1], rr, 0, TAU);
+      }
+      ctx.fill();
+    }
+    if (eyeOn) {
+      ctx.fillStyle = '#ff3b2f'; ctx.shadowColor = '#ff3b2f'; ctx.shadowBlur = 12; ctx.beginPath();
+      dd.eyes.forEach(function (q) { var rr = base * 1.05; ctx.moveTo(P[q * 4] + rr, P[q * 4 + 1]); ctx.arc(P[q * 4], P[q * 4 + 1], rr, 0, TAU); });
+      ctx.fill(); ctx.shadowBlur = 0;
+    }
+    if (visible && (!reduce || moving > 0 || ptr)) kick();
+  }
+  function local(e) { var r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  hero.addEventListener('pointermove', function (e) { ptr = local(e); kick(); });
+  hero.addEventListener('pointerleave', function () { ptr = null; });
+  hero.addEventListener('pointerdown', function (e) {
+    if (!P) return; var p = local(e);
+    for (var i = 0; i < dd.n; i++) {
+      var k = i * 4, dx = P[k] - p.x, dy = P[k + 1] - p.y, d = Math.sqrt(dx * dx + dy * dy) || 1;
+      if (d < 300) { var f = (1 - d / 300) * 34 * (0.6 + Math.random() * 0.8); P[k + 2] += dx / d * f + (Math.random() - 0.5) * 6; P[k + 3] += dy / d * f + (Math.random() - 0.5) * 6; }
+    }
+    kick();
+  });
+  window.addEventListener('resize', function () { layout(false); });
+  if (window.IntersectionObserver) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) kick(); }).observe(c);
+  fetch('assets/chimp_dots.json').then(function (r) { return r.json(); }).then(function (d) {
+    var n = d.d.length / 7, D = new Float32Array(n * 8), buckets = {}, eyes = [];
+    for (var i = 0; i < n; i++) {
+      var o = i * 7, k = i * 8; D[k] = d.d[o] / 1000; D[k + 1] = d.d[o + 1] / 1000; D[k + 2] = d.d[o + 2] / 100; D[k + 3] = Math.random() * 6.283; D[k + 4] = d.d[o + 6];
+      if (D[k + 4]) eyes.push(i);
+      var col = 'rgb(' + (d.d[o + 3] & 0xf0) + ',' + (d.d[o + 4] & 0xf0) + ',' + (d.d[o + 5] & 0xf0) + ')';
+      (buckets[col] = buckets[col] || []).push(i);
+    }
+    dd = { n: n, D: D, aspect: d.a, sp: d.sp, buckets: Object.keys(buckets).map(function (k) { return [k, buckets[k]]; }), eyes: eyes };
+    P = new Float32Array(n * 4); layout(true);
+  });
+})();
+</script>
+</body>
+</html>
